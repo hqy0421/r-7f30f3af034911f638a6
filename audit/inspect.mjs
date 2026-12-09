@@ -1,6 +1,7 @@
 import {TreeIndex} from "../ir/index.mjs";
 import {acceptsValue, describeValue} from "../contract/policy.mjs";
 import {makeIssue, groupReasons} from "./reasons.mjs";
+import {languageGroups, KNOWN_LANGUAGES} from "./language.mjs";
 
 function inspectChildren(node, rule, add) {
   const size = node.children.length;
@@ -23,6 +24,9 @@ function inspectFields(node, rule, add) {
     }
     const spec = rule.attributes[field];
     if (!acceptsValue(spec, value)) {
+      // language 的版别语种域由 #auditLanguages 统一判定（含继承组归并），
+      // 这里只拦截连语言枚举都不是的非法字符串，避免同一声明重复开件。
+      if (field === "language" && KNOWN_LANGUAGES.includes(value)) continue;
       add("value", String(value) + "；允许 " + describeValue(spec), field);
     }
   }
@@ -90,8 +94,29 @@ export class Inspection {
       inspectFields(node, rule, add);
       inspectText(node, rule, contract.layout.runLength, add);
     }
+    this.#auditLanguages(issues, this.#byUnit, this.#byNode);
     this.issues = Object.freeze(issues);
     Object.freeze(this);
+  }
+
+  #auditLanguages(issues, byUnit, byNode) {
+    const groups = languageGroups(this.index, this.contract);
+    for (const group of groups.values()) {
+      if (!group.unavailable) continue;
+      const row = this.index.row(group.owner);
+      const issue = Object.freeze({
+        ...makeIssue(row, "language-unavailable",
+          group.language + " 不在本版语种 " + this.contract.languageDomain().join(" / ") +
+          " 内；影响 " + group.affected.length + " 个稿位",
+          "language"),
+        affected: Object.freeze(group.affected.slice())
+      });
+      issues.push(issue);
+      for (const [index, key] of [[byUnit, row.unit], [byNode, group.owner]]) {
+        if (!index.has(key)) index.set(key, []);
+        index.get(key).push(issue);
+      }
+    }
   }
 
   localIssues(unit) {

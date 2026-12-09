@@ -8,6 +8,7 @@ const definitions = new Map([
   ["repeat", ["structure", "单例角色重复", "核对该位置应保留的唯一条目。"]],
   ["attribute", ["copy", "属性未登记", "移除本版没有登记的属性。"]],
   ["value", ["copy", "属性取值不符", "按当前版别的选项重选属性。"]],
+  ["language-unavailable", ["copy", "语种在当前版别不可用", "把实际声明该语种的节点改成本版认可的语种，或就近补一层语种声明。"]],
   ["missing-text", ["copy", "文字节点缺少正文", "为该节点补上可读文字。"]],
   ["empty-text", ["copy", "正文仅含空白", "填写文字或调整空段结构。"]],
   ["extra-text", ["structure", "容器直接携带文字", "把文字排入合约允许的文字节点。"]],

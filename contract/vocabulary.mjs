@@ -36,7 +36,10 @@ export function editorVocabulary() {
       attributes: {align: enumeration(["start", "center"], "start")}
     }),
     para: slot(["run"], 1, 32, {
-      attributes: {align: enumeration(["start", "center", "end"], "start")}
+      attributes: {
+        align: enumeration(["start", "center", "end"], "start"),
+        language
+      }
     }),
     run: slot([], 0, 0, {
       text: true,
@@ -46,7 +49,7 @@ export function editorVocabulary() {
       }
     }),
     quote: slot(["para"], 1, 8, {
-      attributes: {tone}
+      attributes: {tone, language}
     }),
     list: slot(["item"], 1, 24, {
       attributes: {
@@ -93,6 +96,8 @@ export function editionSpec(name) {
       label = "袖珍本";
       delete rules.panel;
       rules.section.children = rules.section.children.filter(kind => kind !== "panel");
+      // 语种域的收紧由语种审计（language-unavailable）统一表达，
+      // 这里保留全量语言枚举，使迁入的异语稿块仍是合法取值、可被继承解析。
       rules.section.attributes.language = enumeration(["zh", "en"], "zh");
       rules.heading.attributes.align = enumeration(["start"], "start");
       rules.para.attributes.align = enumeration(["start"], "start");

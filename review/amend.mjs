@@ -77,6 +77,11 @@ export function suggestedCorrections(inspection, issue) {
       actions.push({type: "attribute", id: node.id, field: issue.field, value});
     }
   }
+  if (issue.code === "language-unavailable") {
+    for (const value of inspection.contract.languageDomain()) {
+      actions.push({type: "attribute", id: node.id, field: "language", value});
+    }
+  }
   if (issue.code === "extra-text") {
     actions.push({type: "clear-text", id: node.id});
   }

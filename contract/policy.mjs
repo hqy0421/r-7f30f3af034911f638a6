@@ -80,6 +80,10 @@ export class Contract {
     return fields;
   }
 
+  languageDomain() {
+    return this.rules.section.attributes.language.values.slice();
+  }
+
   describe(kind) {
     const rule = this.rule(kind);
     if (!rule) return null;
